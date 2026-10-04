@@ -23,7 +23,7 @@ bfs-demo (Wurzel: Kanten zählen, nicht Kosten)                                 
 
 | Bestandteil | Quelle |
 |---|---|
-| Verfahren (zeitabhängiges Dijkstra, FIFO-Bedingung, Warten) | Cooke und Halsey (1966), Dreyfus (1969), Orda und Rom (1990); die Bücher (*Grokking Algorithms*, *Optimization Algorithms*) behandeln keine zeitabhängigen Kosten, es gibt kein Buchbeispiel zu spiegeln |
+| Verfahren (zeitabhängiges Dijkstra, FIFO-Bedingung, Warten) | Cooke und Halsey (1966), Dreyfus (1969); FIFO-Bedingung und Warten an Knoten: Orda und Rom (1990); die Bücher (*Grokking Algorithms*, *Optimization Algorithms*) behandeln keine zeitabhängigen Kosten, es gibt kein Buchbeispiel zu spiegeln |
 | Umsetzung, Profilsuche (Label-correcting mit stückweise linearen Funktionen), Wartehülle, statische Planung, Tageslauf | eigen |
 | Alle Netze und Stauverläufe | **eigene Graphen und Erzeuger**: kleines Netz mit drei Tagesrouten, Baustelle (Überholen), Stadtnetz mit Hauptachsen, Zufallsnetz; die Staukurve (zwei Spitzen) und alle Fahrzeiten sind erfunden |
 | Zahlen | **eigene Messungen** an diesen Netzen |

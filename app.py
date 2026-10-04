@@ -77,7 +77,7 @@ genau dann, wenn niemand durch **späteres Losfahren früher ankommt** (FIFO-Eig
 )
 st.caption(
     "Anders als die Fall-Demos im Portfolio, die an einem Anwendungsfall mehrere Verfahren vergleichen, zeigt diese Demo - neuntes Stück der Kürzeste-Wege-Linie der \"Konzepte\"-Reihe, Ast von Dijkstra - **ein** Verfahren an einem wachsenden Beispiel. "
-    "Die Schwäche des Verfahrens: es kennt den Stau im Voraus (eine Prognose, keine Live-Daten), und ohne FIFO-Eigenschaft ist es nicht mehr korrekt. Das Verfahren geht auf Cooke und Halsey (1966) und Dreyfus (1969) zurück, die FIFO-Bedingung auf Orda und Rom (1990); "
+    "Die Schwäche des Verfahrens: es kennt den Stau im Voraus (eine Prognose, keine Live-Daten), und ohne FIFO-Eigenschaft ist es nicht mehr korrekt. Das Verfahren geht auf Cooke und Halsey (1966) und Dreyfus (1969) zurück, die Untersuchung von FIFO und Warten an Knoten auf Orda und Rom (1990); "
     "alle Netze, Stauverläufe und Zahlen dieser Demo sind eigene Konstruktionen und Messungen."
 )
 
@@ -332,7 +332,7 @@ st.markdown(
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
 | **Die FIFO-Eigenschaft gilt** | Sinkt die Fahrzeit schneller als die Uhr läuft (endende Baustelle), kann Dijkstra zu spät ankommen; im Stadtnetz mit 40 Baustellen lohnt sich Warten in 12 % der Abfragen, im Mittel 4.0 min. Ohne Warten und ohne FIFO ist die Aufgabe im Allgemeinen schwer (Orda und Rom 1990, Literatur). | Warten erlauben (hier gebaut) |
-| **Der Stau ist im Voraus bekannt** | Die Kurven sind hier eine feste Prognose. Ändert sich der Verkehr, müssen Kurven und Routen neu berechnet werden (Literatur: Live-Verkehr, Vorhersagemodelle). | (nicht gebaut) |
+| **Der Stau ist im Voraus bekannt** | Die Kurven sind hier eine feste Prognose. Ändert sich der Verkehr, müssen Kurven und Routen neu berechnet werden (Literatur: Live-Verkehr, Vorhersagemodelle). | Neue Kosten einspielen: customizable-ch-demo; Verkehrsprognose selbst: nicht gebaut |
 | **Es genügt eine Abfrage** | Für viele Abfragen braucht man Vorberechnung wie bei Contraction Hierarchies; mit Funktionen als Kanten wächst der Speicher (Literatur: zeitabhängige Contraction Hierarchies, nicht gebaut). Schon die Ankunftsfunktion am Ziel hat 126 bis 290 Stützstellen (6 × 6 bis 12 × 12). | Contraction Hierarchies |
 | **Die Fahrzeit ist die einzige Größe** | Mit einem zweiten Ziel (etwa CO₂) braucht man Labels statt Zahlen; zeitabhängig wird das noch aufwendiger (Literatur). | Mehrkriterien-Demo |
 | **Die Kanten sind Straßen, kein Fahrplan** | Bahn und Bus haben feste Abfahrten statt Fahrzeitfunktionen; dafür gibt es eigene Verfahren. | raptor-demo (Fahrplan-Routing) |
