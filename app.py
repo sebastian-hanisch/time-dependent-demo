@@ -335,7 +335,7 @@ st.markdown(
 | **Der Stau ist im Voraus bekannt** | Die Kurven sind hier eine feste Prognose. Ändert sich der Verkehr, müssen Kurven und Routen neu berechnet werden (Literatur: Live-Verkehr, Vorhersagemodelle). | (nicht gebaut) |
 | **Es genügt eine Abfrage** | Für viele Abfragen braucht man Vorberechnung wie bei Contraction Hierarchies; mit Funktionen als Kanten wächst der Speicher (Literatur: zeitabhängige Contraction Hierarchies, nicht gebaut). Schon die Ankunftsfunktion am Ziel hat 126 bis 290 Stützstellen (6 × 6 bis 12 × 12). | Contraction Hierarchies |
 | **Die Fahrzeit ist die einzige Größe** | Mit einem zweiten Ziel (etwa CO₂) braucht man Labels statt Zahlen; zeitabhängig wird das noch aufwendiger (Literatur). | Mehrkriterien-Demo |
-| **Die Kanten sind Straßen, kein Fahrplan** | Bahn und Bus haben feste Abfahrten statt Fahrzeitfunktionen; dafür gibt es eigene Verfahren. | Fahrplan-Routing (RAPTOR, Literatur) |
+| **Die Kanten sind Straßen, kein Fahrplan** | Bahn und Bus haben feste Abfahrten statt Fahrzeitfunktionen; dafür gibt es eigene Verfahren. | raptor-demo (Fahrplan-Routing) |
 """
 )
 st.caption("Diese Demo ist das neunte Stück der Kürzeste-Wege-Linie: Breitensuche, Dijkstra, bidirektionale Suche, Contraction Hierarchies, Bellman-Ford, Floyd-Warshall, Johnson, Mehrkriterien-Routing und zeitabhängiges Routing.")
@@ -369,6 +369,6 @@ st.markdown("---")
 
 st.caption(
     "Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net) – "
-    "Operations Research und Machine Learning. Interesse an einer maßgeschneiderten Lösung für "
-    "Ihr Unternehmen? [Kontakt aufnehmen](https://sebastianhanisch.net/kontakt.html)"
+    "Operations Research und Machine Learning ([Über mich](https://sebastianhanisch.net/ueber-mich.html)). "
+    "Mehr zur Reihe: [Kürzeste Wege: von der Breitensuche bis RAPTOR](https://sebastianhanisch.net/konzepte-kuerzeste-wege.html)."
 )
