@@ -175,7 +175,7 @@ def cost_rows(sides=(6, 8, 10, 12), strength=C.DEFAULT_STRENGTH, seeds=C.SWEEP_S
 
 
 def site_rows(sites=(0, 5, 10, 20, 40), side=8, strength=C.DEFAULT_STRENGTH, departs=(420, 450, 480, 500), seeds=C.SWEEP_SEEDS, pairs=15):
-    """Wann irrt Dijkstra? Anteil der Abfragen (Paar und Abfahrtszeit), bei denen die Ankunft ohne Warten später ist als mit erlaubtem Warten, und um wie viele Minuten (Mittel über die betroffenen Abfragen)."""
+    """Wann lohnt sich Warten? Anteil der Abfragen (Paar und Abfahrtszeit), bei denen die Ankunft ohne Warten später ist als mit erlaubtem Warten, und um wie viele Minuten (Mittel über die betroffenen Abfragen)."""
     rows = []
     for k in sites:
         n = worse = 0

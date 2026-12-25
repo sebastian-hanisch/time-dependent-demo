@@ -2,7 +2,7 @@
 Sebastian Hanisch - Operations Research und Machine Learning
 
 Anders als die Fall-Demos im Portfolio (ein Anwendungsfall, mehrere Verfahren im Vergleich) zeigt diese Demo EIN Verfahren - das zeitabhängige Dijkstra samt Profilsuche - und lässt stattdessen das Beispiel wachsen.
-Neuntes Stück der Kürzeste-Wege-Linie der "Konzepte"-Reihe, Ast von Dijkstra: die Kosten einer Kante hängen von der Abfahrtszeit ab (Stau), und Dijkstra bleibt genau dann korrekt, wenn niemand durch späteres Losfahren früher ankommt (FIFO).
+Neuntes Stück der Kürzeste-Wege-Linie der "Konzepte"-Reihe, Ast von Dijkstra: die Kosten einer Kante hängen von der Abfahrtszeit ab (Stau), und Dijkstra bleibt sicher korrekt, wenn niemand durch späteres Losfahren früher ankommt (FIFO, hinreichende Bedingung).
 Siehe README für die Einordnung.
 
 Lauffähig mit: streamlit run app.py
@@ -70,14 +70,14 @@ def _sites():
 st.title("🕗 Zeitabhängiges Routing – die Uhrzeit ändert die Route")
 st.markdown(
     """
-Ein Navigationsgerät rechnet mit einer Karte, auf der jede Straße eine feste Fahrzeit hat. Im echten Verkehr hängt die Fahrzeit einer Straße aber **von der Uhrzeit ab**: die schnelle Hauptachse ist morgens um 8 Uhr verstopft, die Landstraße nicht.
-Beim **zeitabhängigen Dijkstra** ist das Label eines Knotens die **Ankunftszeit**, und jede Kante wird zu dem Zeitpunkt ausgewertet, zu dem man an ihrem Anfang ankommt. Der Rechenaufwand bleibt derselbe wie beim gewöhnlichen Dijkstra - die Frage ist, **wann das noch stimmt**:
-genau dann, wenn niemand durch **späteres Losfahren früher ankommt** (FIFO-Eigenschaft). Eine **Profilsuche** liefert außerdem die Ankunftszeit als Funktion der Abfahrtszeit für den ganzen Tag.
+Eine Routenplanung mit fester Fahrzeit je Straße übersieht, dass die Fahrzeit im echten Verkehr **von der Uhrzeit abhängt**: die schnelle Hauptachse ist morgens um 8 Uhr verstopft, die Landstraße nicht.
+Beim **zeitabhängigen Dijkstra** ist das Label eines Knotens die **Ankunftszeit**, und jede Kante wird zu dem Zeitpunkt ausgewertet, zu dem man an ihrem Anfang ankommt. Die Laufzeitordnung bleibt wie beim gewöhnlichen Dijkstra - die Frage ist, **wann das noch stimmt**:
+sicher dann, wenn niemand durch **späteres Losfahren früher ankommt** (FIFO-Eigenschaft); ohne sie kann Dijkstra zu spät ankommen. Eine **Profilsuche** liefert außerdem die Ankunftszeit als Funktion der Abfahrtszeit für den ganzen Tag.
 """
 )
 st.caption(
     "Anders als die Fall-Demos im Portfolio, die an einem Anwendungsfall mehrere Verfahren vergleichen, zeigt diese Demo - neuntes Stück der Kürzeste-Wege-Linie der \"Konzepte\"-Reihe, Ast von Dijkstra - **ein** Verfahren an einem wachsenden Beispiel. "
-    "Die Schwäche des Verfahrens: es kennt den Stau im Voraus (eine Prognose, keine Live-Daten), und ohne FIFO-Eigenschaft ist es nicht mehr korrekt. Das Verfahren geht auf Cooke und Halsey (1966) und Dreyfus (1969) zurück, die Untersuchung von FIFO und Warten an Knoten auf Orda und Rom (1990); "
+    "Die Schwäche des Verfahrens: es kennt den Stau im Voraus (eine Prognose, keine Live-Daten), und ohne FIFO-Eigenschaft ist es nicht mehr garantiert korrekt. Die Aufgabe stellten Cooke und Halsey (1966), dass in FIFO-Netzen ein angepasstes Dijkstra genügt, zeigte Dreyfus (1969; beides zitiert nach Dean 2004); "
     "alle Netze, Stauverläufe und Zahlen dieser Demo sind eigene Konstruktionen und Messungen."
 )
 
@@ -239,7 +239,7 @@ else:
     else:
         p2.metric("Mit Tagesmittel geplant", f"{m['static_time']:.1f} min", delta=f"+{m['regret_rel']:.0%} gegen die beste", delta_color="off", help="Route, die mit den Tagesmittel-Kosten am kürzesten ist, zu dieser Uhrzeit gefahren; die Mehrzeit gegen die beste Route ist die Reue.")
     p3.metric("Beste Routen im Tagesverlauf", f"{m['routes_over_day']}", delta=f"{changes} Wechsel", delta_color="off", help="Wie viele verschiedene Routen zu irgendeiner Abfahrtszeit (alle 15 Minuten geprüft) die beste sind, und wie oft sie im Lauf des Tages wechselt.")
-    p4.metric("Kantenprüfungen", _num(m["relaxed"]), delta=f"statisch: {_num(m['static_relaxed'])}", delta_color="off", help="Kanten, die das zeitabhängige Dijkstra bis zum Ziel geprüft hat, gegen das statische Dijkstra: dieselbe Zahl, nur die Auswertung der Kante ist aufwendiger.")
+    p4.metric("Kantenprüfungen", _num(m["relaxed"]), delta=f"statisch: {_num(m['static_relaxed'])}", delta_color="off", help="Kanten, die bis zum Ziel geprüft wurden, zeitabhängig gegen statisch. Ohne Abbruch am Ziel prüfen beide dieselben Kanten; mit Abbruch am Ziel (wie hier) kann die Reihenfolge der Knoten und damit die Zahl abweichen.")
     if not a.fifo:
         if m["wait_gain"] > 1e-6:
             st.warning(f"⚠️ **Die FIFO-Eigenschaft ist verletzt:** Dijkstra ohne Warten meldet {m['time']:.1f} min (Ankunft {C.hhmm(m['arrival'])}), mit erlaubtem Warten sind es {m['wait_time']:.1f} min (Ankunft {C.hhmm(m['arrival'] - m['wait_gain'])}) - "
@@ -268,11 +268,11 @@ with st.expander("🔧 Wie wir das erreichen – statisch, zeitabhängig und Pro
     if m["reachable"]:
         rel = m["relaxed"]
         work = a.profile_counters.get("points_processed") if a.fifo else None
-        st.table({"Verfahren": ["Statisches Dijkstra (Tagesmittel)", "Zeitabhängiges Dijkstra (eine Abfahrtszeit)", "96 zeitabhängige Läufe (alle 15 Minuten)", "Profilsuche (ganzer Tag, exakt)"],
+        st.table({"Verfahren": ["Statisches Dijkstra (Tagesmittel)", "Zeitabhängiges Dijkstra (eine Abfahrtszeit)", "96 zeitabhängige Läufe (alle 15 Minuten, hochgerechnet)", "Profilsuche (ganzer Tag, exakt)"],
                   "Zähler": [f"{_num(m['static_relaxed'])} Kantenprüfungen", f"{_num(rel)} Kantenprüfungen", f"{_num(96 * rel)} Kantenprüfungen", f"{_num(work)} Stützstellen" if work else "nur mit FIFO"],
                   "Laufzeit [ms]": [f"{t_static * 1000:.2f}", f"{t_td * 1000:.2f}", "–", f"{a.seconds['profile'] * 1000:.1f}" if a.fifo else "–"]})
-    st.caption("Die Laufzeiten sind Messwerte dieses Laufs (reines Python, ein Lauf, schwankend). Das zeitabhängige Dijkstra prüft dieselben Kanten wie das statische - nur die Auswertung einer Kante ist eine Interpolation statt einer Zahl. Die Profilsuche liefert die exakte Ankunftsfunktion "
-               "(eine Funktion je Knoten) und ist nur bei FIFO möglich; sie verarbeitet deutlich mehr Stützstellen, als 96 einzelne Abfragen Kanten prüfen (siehe Experiment zum Aufwand).")
+    st.caption("Die Laufzeiten sind Messwerte dieses Laufs (reines Python, ein Lauf, schwankend). Ohne Abbruch am Ziel prüft das zeitabhängige Dijkstra dieselben Kanten wie das statische (bis zum Ziel gerechnet kann die Zahl abweichen) - die Auswertung einer Kante ist eine Interpolation statt einer Zahl. Die Profilsuche liefert die exakte Ankunftsfunktion "
+               "(eine Funktion je Knoten) und ist nur bei FIFO möglich; zum Vergleich der Zähler siehe das Experiment zum Aufwand.")
 
 st.markdown("---")
 
@@ -304,14 +304,14 @@ if st.session_state.get("cost_on"):
     c1.plotly_chart(build_cost(crows), width="stretch", key="cost_chart")
     c2.table({"Knoten": [_num(r["n"]) for r in crows], "Dijkstra": [_num(r["td_relaxed"]) for r in crows], "Profil": [_num(r["profile_work"]) for r in crows]})
     lo, hi = crows[0], crows[-1]
-    st.caption(f"Stadtnetz mit {_num(lo['n'])} bis {_num(hi['n'])} Knoten, Mittel über 3 Netze. Das zeitabhängige Dijkstra prüft **genau dieselben Kanten** wie das statische ({_num(hi['td_relaxed'])} bei {_num(hi['n'])} Knoten) - die Zeitabhängigkeit kostet keine zusätzlichen Schritte. "
-               f"Die Profilsuche liefert dafür den ganzen Tag: sie verarbeitet {_num(lo['profile_work'])} bis {_num(hi['profile_work'])} Stützstellen, das ist ein Mehrfaches von 96 einzelnen Läufen ({_num(96 * lo['td_relaxed'])} bis {_num(96 * hi['td_relaxed'])} Kantenprüfungen); "
-               f"die Ankunftsfunktion am Ziel wächst von {lo['profile_points']:.0f} auf {hi['profile_points']:.0f} Stützstellen. Ihr Vorteil ist nicht der Aufwand, sondern dass sie **exakt** ist: keine Abfahrtszeit fällt durch das Raster.")
+    st.caption(f"Stadtnetz mit {_num(lo['n'])} bis {_num(hi['n'])} Knoten, Mittel über 3 Netze. Ohne Abbruch am Ziel gilt: das zeitabhängige Dijkstra prüft **genau dieselben Kanten** wie das statische ({_num(hi['td_relaxed'])} bei {_num(hi['n'])} Knoten) - die Zeitabhängigkeit kostet keine zusätzlichen Kantenprüfungen. "
+               f"Die Profilsuche liefert dafür den ganzen Tag: sie verarbeitet {_num(lo['profile_work'])} bis {_num(hi['profile_work'])} Stützstellen, gegen {_num(96 * lo['td_relaxed'])} bis {_num(96 * hi['td_relaxed'])} Kantenprüfungen für 96 einzelne Läufe (verschiedene Einheiten); "
+               f"die Ankunftsfunktion am Ziel wächst von {lo['profile_points']:.0f} auf {hi['profile_points']:.0f} Stützstellen. Ihr Vorteil: sie ist **exakt**, keine Abfahrtszeit fällt durch das Raster.")
 
 st.markdown("---")
 
-st.subheader("🔬 Wann irrt Dijkstra?")
-if st.button("Baustellen gegen Fehlerquote messen (dauert einen Moment)", key="sites_start"):
+st.subheader("🔬 Wann lohnt sich Warten?")
+if st.button("Baustellen gegen Nutzen des Wartens messen (dauert einen Moment)", key="sites_start"):
     st.session_state["sites_on"] = True
 if st.session_state.get("sites_on"):
     with st.spinner("Rechne 5 Baustellenzahlen × 5 Netze × 15 Paare × 4 Abfahrtszeiten ..."):
@@ -320,7 +320,7 @@ if st.session_state.get("sites_on"):
     c1.plotly_chart(build_sites(srows), width="stretch", key="sites_chart")
     c2.table({"Baustellen": [str(r["sites"]) for r in srows], "Warten hilft": [f"{r['share']:.1%}" for r in srows], "Mehrzeit [min]": [f"{r['gain']:.1f}" for r in srows]})
     st.caption(f"Stadtnetz 8 × 8, Abfahrt um 7:00, 7:30, 8:00 oder 8:20 (Baustellen enden um 8:30, 45 Minuten Zuschlag), Mittel über 5 Netze × 15 Paare. Ohne Baustellen (FIFO) gibt es keinen einzigen Fall. Mit 10 Baustellen lohnt sich Warten in {srows[2]['share']:.1%} der Abfragen, mit 20 in {srows[3]['share']:.1%}, "
-               f"mit 40 in {srows[4]['share']:.1%} - dann im Mittel {srows[4]['gain']:.1f} min, höchstens {srows[4]['max_gain']:.0f} min. Dijkstra irrt also **selten**: die Baustelle muss genau dort liegen, wo eine spätere Ankunft die schnellere Route ergibt.")
+               f"mit 40 in {srows[4]['share']:.1%} - dann im Mittel {srows[4]['gain']:.1f} min, höchstens {srows[4]['max_gain']:.0f} min. Warten lohnt sich also **selten**: die Baustelle muss genau dort liegen, wo eine spätere Ankunft die schnellere Route ergibt.")
 
 st.markdown("---")
 
@@ -331,10 +331,10 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Die FIFO-Eigenschaft gilt** | Sinkt die Fahrzeit schneller als die Uhr läuft (endende Baustelle), kann Dijkstra zu spät ankommen; im Stadtnetz mit 40 Baustellen lohnt sich Warten in 12 % der Abfragen, im Mittel 4.0 min. Ohne Warten und ohne FIFO ist die Aufgabe im Allgemeinen schwer (Orda und Rom 1990, Literatur). | Warten erlauben (hier gebaut) |
-| **Der Stau ist im Voraus bekannt** | Die Kurven sind hier eine feste Prognose. Ändert sich der Verkehr, müssen Kurven und Routen neu berechnet werden (Literatur: Live-Verkehr, Vorhersagemodelle). | Neue Kosten einspielen: customizable-ch-demo; Verkehrsprognose selbst: nicht gebaut |
-| **Es genügt eine Abfrage** | Für viele Abfragen braucht man Vorberechnung wie bei Contraction Hierarchies; mit Funktionen als Kanten wächst der Speicher (Literatur: zeitabhängige Contraction Hierarchies, nicht gebaut). Schon die Ankunftsfunktion am Ziel hat 126 bis 290 Stützstellen (6 × 6 bis 12 × 12). | Contraction Hierarchies |
-| **Die Fahrzeit ist die einzige Größe** | Mit einem zweiten Ziel (etwa CO₂) braucht man Labels statt Zahlen; zeitabhängig wird das noch aufwendiger (Literatur). | Mehrkriterien-Demo |
+| **Die FIFO-Eigenschaft gilt** | Sinkt die Fahrzeit schneller als die Uhr läuft (endende Baustelle), kann Dijkstra zu spät ankommen; im Stadtnetz mit 40 Baustellen lohnt sich Warten in 12 % der Abfragen, im Mittel 4.0 min. Ohne Warten und ohne FIFO ist die Aufgabe im Allgemeinen mindestens NP-schwer (Dean 2004). | Warten erlauben (hier gebaut) |
+| **Der Stau ist im Voraus bekannt** | Die Kurven sind hier eine feste Prognose. Ändert sich der Verkehr, müssen Kurven und Routen neu berechnet werden (Überblick zu veränderlichen Netzen: Bast u. a. 2015, Abschnitt 2.7.3). | Neue Kosten einspielen: customizable-ch-demo; Verkehrsprognose selbst: nicht gebaut |
+| **Es genügt eine Abfrage** | Für viele Abfragen braucht man Vorberechnung wie bei Contraction Hierarchies; mit Funktionen als Kanten wächst der Speicher (Bast u. a. 2015, Abschnitt 2.7.4; zeitabhängige Contraction Hierarchies sind hier nicht gebaut). Schon die Ankunftsfunktion am Ziel hat 126 bis 290 Stützstellen (6 × 6 bis 12 × 12). | Contraction Hierarchies |
+| **Die Fahrzeit ist die einzige Größe** | Mit einem zweiten Ziel (etwa CO₂) braucht man Labels statt Zahlen; zeitabhängig ist schon Fahrzeit plus ein fester Kostenanteil NP-schwer (Bast u. a. 2015, Abschnitt 2.7.4). | Mehrkriterien-Demo |
 | **Die Kanten sind Straßen, kein Fahrplan** | Bahn und Bus haben feste Abfahrten statt Fahrzeitfunktionen; dafür gibt es eigene Verfahren. | raptor-demo (Fahrplan-Routing) |
 """
 )
@@ -359,7 +359,10 @@ Ohne FIFO gilt das nicht: ein Knoten kann später erreicht werden und dennoch zu
 
 **Reue der statischen Planung.** Für feste Kosten $\bar w_e$ (freie Fahrt: $b_e$; Tagesmittel: Mittelwert von $\tau_e$ über die Stützstellen des Tages) sei $P$ die kürzeste Route. Die Reue bei Abfahrt $t_0$ ist $\bigl(a_P(t_0)-F_t(t_0)\bigr)\big/\bigl(F_t(t_0)-t_0\bigr)$.
 
-**Aufwand.** Zeitabhängiges Dijkstra: wie Dijkstra, $O(m+n\log n)$ mit einer Funktionsauswertung je Kante (Lehrbuchwert; gemessen: dieselben Kantenprüfungen wie statisch). Die Größe der Ankunftsfunktionen ist nicht durch $n$ beschränkt; gemessen: siehe Experimente.
+**Aufwand.** Zeitabhängiges Dijkstra: wie Dijkstra, $O(m+n\log n)$ mit einer Funktionsauswertung je Kante (Dean 2004, Abschnitt 4.1; gemessen: ohne Abbruch am Ziel dieselben Kantenprüfungen wie statisch). Ob die Zahl der Stützstellen der Ankunftsfunktionen polynomiell beschränkt ist, war nach Dean (2004) offen; gemessen: siehe Experimente.
+
+**Literatur.** B. C. Dean (2004), *Shortest Paths in FIFO Time-Dependent Networks: Theory and Algorithms*, MIT (FIFO, Warten, Laufzeiten, NP-Schwere; Quelle für die Angaben zu Cooke und Halsey 1966 und Dreyfus 1969).
+H. Bast, D. Delling, A. Goldberg, M. Müller-Hannemann, T. Pajor, P. Sanders, D. Wagner, R. Werneck (2015), *Route Planning in Transportation Networks*, arXiv:1504.05140 (Abschnitte 2.7.3 und 2.7.4).
 
 Implementiert in `td_graph.py` (CSR-Graph mit Fahrzeitfunktionen), `td_algorithm.py` (Dijkstra, Warten, Profilsuche, statische Planung und naive Referenzen), `td_scenario.py` (Netze und Stauverläufe), `td_evaluation.py` (Kennzahlen, Tageslauf, Experimente).
         """

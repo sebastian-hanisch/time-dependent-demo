@@ -113,3 +113,10 @@ def test_the_preset_fifo_facts():
         a, m, depart = _preset(key)
         F, _ = alg.profile_search(a.net.graph, a.net.source, a.net.target)
         assert alg._ev(F, depart) - depart == pytest.approx(m["time"], abs=1e-6), key
+
+
+# --- Kantenprüfungen mit und ohne Abbruch am Ziel (README) ----------------------------------------------------------------------------------------
+
+def test_edge_counts_differ_when_the_search_stops_at_the_target():
+    _, m, depart = _preset("random")
+    assert depart == 480 and m["relaxed"] == 170 and m["static_relaxed"] == 171

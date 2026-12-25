@@ -173,7 +173,7 @@ def test_experiments_run_on_demand():
         at.run()
         assert not at.exception, (key, [e.value for e in at.exception])
     text = " ".join(c.value for c in at.caption)
-    for needle in ("die Mehrzeit entsteht in der Spitze", "prüft **genau dieselben Kanten** wie das statische", "Dijkstra irrt also **selten**"):
+    for needle in ("die Mehrzeit entsteht in der Spitze", "prüft **genau dieselben Kanten** wie das statische", "Warten lohnt sich also **selten**"):
         assert needle in text, needle
 
 
@@ -201,3 +201,18 @@ def test_every_plotly_chart_has_an_explicit_key_and_axes_are_locked():
 
 def test_app_text_has_no_links_to_repository_files():
     assert not re.search(r"\]\(\w+\.py\)", APP.read_text(encoding="utf-8"))
+
+
+def test_metric_help_does_not_claim_equal_edge_counts_when_the_search_stops_at_the_target():
+    """Zufallsnetz um 8:00: bis zum Ziel gerechnet prüft das zeitabhängige Dijkstra 170, das statische 171 Kanten."""
+    at = _run(lambda a: _apply(a, C.PRESETS["🕸️ Zufallsnetz"]))
+    metric = [m for m in at.metric if m.label == "Kantenprüfungen"][0]
+    assert metric.value == "170" and metric.delta == "statisch: 171"
+    assert "dieselbe Zahl" not in metric.help and "Abbruch am Ziel" in metric.help
+
+
+def test_fifo_is_not_presented_as_necessary():
+    """FIFO ist hinreichend für die Korrektheit, nicht notwendig (ein einzelner Weg ohne FIFO wird richtig gefunden)."""
+    at = _run()
+    text = " ".join(str(m.value) for m in list(at.markdown) + list(at.caption))
+    assert "genau dann" not in text

@@ -1,7 +1,7 @@
 """Zeitabhängiges Routing: früheste Ankunft, Profilsuche über alle Abfahrtszeiten, Warten und die statische Vergleichsplanung.
 
-Zeitabhängiges Dijkstra (Cooke/Halsey 1966, Dreyfus 1969): wie Dijkstra, aber das Label eines Knotens ist die Ankunftszeit, und eine Kante wird zur Ankunftszeit ihres Startknotens ausgewertet. Es ist genau dann korrekt, wenn die
-FIFO-Eigenschaft gilt: wer später losfährt, kommt nicht früher an. Ohne FIFO kann sich Warten lohnen; erlaubt man es, gilt die FIFO-Eigenschaft für die "Kante mit Warten" wieder (Orda/Rom 1990: mit erlaubtem Warten an Knoten ist FIFO nicht nötig).
+Zeitabhängiges Dijkstra (Cooke/Halsey 1966 und Dreyfus 1969, zitiert nach Dean 2004): wie Dijkstra, aber das Label eines Knotens ist die Ankunftszeit, und eine Kante wird zur Ankunftszeit ihres Startknotens ausgewertet. Es ist korrekt, wenn die
+FIFO-Eigenschaft gilt (hinreichend, nicht notwendig): wer später losfährt, kommt nicht früher an. Ohne FIFO kann sich Warten lohnen; erlaubt man es, gilt die FIFO-Eigenschaft für die "Kante mit Warten" wieder (Dean 2004).
 
 Profilsuche: die Ankunftszeit am Ziel als stückweise lineare Funktion der Abfahrtszeit (Label-correcting mit Funktionen: Verknüpfen mit einer Kante und Minimum zweier Funktionen); gilt nur bei FIFO.
 
