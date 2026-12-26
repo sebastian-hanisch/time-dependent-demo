@@ -75,6 +75,17 @@ Beim **zeitabhängigen Dijkstra** ist das Label eines Knotens die **Ankunftszeit
 sicher dann, wenn niemand durch **späteres Losfahren früher ankommt** (FIFO-Eigenschaft); ohne sie kann Dijkstra zu spät ankommen. Eine **Profilsuche** liefert außerdem die Ankunftszeit als Funktion der Abfahrtszeit für den ganzen Tag.
 """
 )
+
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/routen-nach-uhrzeit-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Auf vielen Straßen hängt die Fahrzeit davon ab, wann man fährt. Deshalb kann nachts ein anderer Weg der schnellste sein als im Berufsverkehr. Diese Demo rechnet jede Straße mit der Fahrzeit zu dem Zeitpunkt, zu dem man sie erreicht, und vergleicht das mit einem Plan, der mit festen Fahrzeiten arbeitet. Die Rechnung stimmt sicher, solange späteres Losfahren nicht früher ankommen lässt. Endet eine Baustelle, kann genau das passieren: Dann kann Warten oder ein Umweg schneller sein, und diese Suche kann eine zu späte Ankunft melden. Alle Netze und Stauverläufe sind erfunden.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/routen-nach-uhrzeit-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
 st.caption(
     "Anders als die Fall-Demos im Portfolio, die an einem Anwendungsfall mehrere Verfahren vergleichen, zeigt diese Demo - neuntes Stück der Kürzeste-Wege-Linie der \"Konzepte\"-Reihe, Ast von Dijkstra - **ein** Verfahren an einem wachsenden Beispiel. "
     "Die Schwäche des Verfahrens: es kennt den Stau im Voraus (eine Prognose, keine Live-Daten), und ohne FIFO-Eigenschaft ist es nicht mehr garantiert korrekt. Die Aufgabe stellten Cooke und Halsey (1966), dass in FIFO-Netzen ein angepasstes Dijkstra genügt, zeigte Dreyfus (1969; beides zitiert nach Dean 2004); "
@@ -343,6 +354,27 @@ st.caption("Diese Demo ist das neunte Stück der Kürzeste-Wege-Linie: Breitensu
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/routen-nach-uhrzeit-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben ist ein Netz, in dem jede Straße eine Fahrzeit hat, die von der Uhrzeit abhängt. Gesucht ist zu einer Abfahrtszeit die früheste Ankunft am Ziel samt Weg dorthin. Die Profilsuche liefert die Ankunft zu jeder Abfahrtszeit des Tages, solange späteres Losfahren nicht früher ankommen lässt.
+
+| Symbol | Bedeutung |
+|---|---|
+| $G=(V,E)$ | das Netz: Orte $V$ und gerichtete Kanten (Straßenstücke) $E$ |
+| $s$, $t$ | Start und Ziel; in den Fahrzeit- und Ankunftsformeln steht $t$ für die Uhrzeit |
+| $\tau_e(t)$ | Fahrzeit der Kante $e$, wenn man sie zur Uhrzeit $t$ befährt |
+| $b_e$, $f_{c(e)}(t)$ | Fahrzeit bei freier Fahrt und Stau-Faktor der Straßenklasse $c(e)$ |
+| $a_e(t)$ | Ankunft am Ende der Kante bei Abfahrt zur Zeit $t$ |
+| $\tilde a_e(t)$ | früheste Ankunft, wenn man vor der Kante warten darf |
+| $F_v(d)$ | früheste Ankunft am Ort $v$ bei Abfahrt $d$ am Start |
+| $a_P(t_0)$ | Ankunft auf der festen Route $P$ bei Abfahrt $t_0$ |
+| $\bar w_e$ | feste Kosten einer Kante beim Planen ohne Uhrzeit |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/routen-nach-uhrzeit-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Modell.** Gerichteter Graph $G=(V,E)$, Start $s$, Ziel $t$. Jede Kante $e$ hat eine Fahrzeitfunktion $\tau_e:\mathbb{R}\to\mathbb{R}_{\ge0}$, stückweise linear mit Stützstellen alle 30 Minuten (vor Mitternacht und nach 24:00 konstant); hier $\tau_e(t)=b_e\cdot f_{c(e)}(t)$ mit der Grundfahrzeit $b_e$ und dem Faktor $f_{c(e)}\ge 1$ der Klasse.
